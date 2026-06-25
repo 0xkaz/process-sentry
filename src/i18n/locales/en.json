@@ -1,0 +1,184 @@
+{
+  "app": {
+    "title": "Process Sentry",
+    "subtitle": "macOS Process Security Assistant"
+  },
+  "actions": {
+    "scan": "Scan",
+    "scanning": "Scanning…",
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "close": "Close",
+    "save": "Save",
+    "analyze": "Analyze with LLM",
+    "scanNow": "Scan Now",
+    "openInFinder": "Show in Finder",
+    "copyDetails": "Copy details",
+    "killProcess": "Kill process",
+    "killConfirmTitle": "Kill this process?",
+    "killConfirmDescription": "Send SIGTERM to {{name}} (PID: {{pid}}). If it does not respond, it will be force-killed with SIGKILL.",
+    "killSuccess": "Terminated {{name}} (PID: {{pid}}).",
+    "copied": "Copied",
+    "killFailed": "Failed to terminate process"
+  },
+  "status": {
+    "firstScan": "Running first scan…",
+    "notScanned": "Scan not run yet",
+    "flagged_one": "{{count}} process flagged",
+    "flagged_other": "{{count}} processes flagged",
+    "avgRisk": "Avg Risk",
+    "avgRiskTooltip": {
+      "scanned": "Average heuristic risk score across processes flagged for LLM review. 0% means no suspicious processes were found.",
+      "notScanned": "Run a scan to calculate the average risk score."
+    }
+  },
+  "processTable": {
+    "searchPlaceholder": "Search process…",
+    "filter": {
+      "all": "All processes",
+      "unsigned": "Unsigned binaries",
+      "network": "Has network connections",
+      "launchagent": "Registered as LaunchAgent"
+    },
+    "columns": {
+      "pid": "PID",
+      "name": "Name",
+      "path": "Path",
+      "cpu": "CPU",
+      "mem": "Mem",
+      "signature": "Signature",
+      "net": "Net"
+    },
+    "signatureTooltip": "Shows whether the executable has a valid Apple code signature. Unsigned binaries are not necessarily malicious, but signed ones are easier to trust.",
+    "signature": {
+      "signed": "Signed",
+      "unsigned": "Unsigned",
+      "unknown": "Unknown"
+    },
+    "loading": "Updating process list…",
+    "refreshing": "Refreshing…",
+    "showing": "Showing {{filtered}} of {{total}} processes",
+    "empty": {
+      "noMatch": "No processes match your filter.",
+      "noProcesses": "Process list is empty. Click <strong>Scan</strong> to collect running processes and analyze them."
+    },
+    "newBadge": "New"
+  },
+  "details": {
+    "title": "Details",
+    "selectPrompt": "Select a process to view details.",
+    "analyzingTitle": "Analyzing with LLM…",
+    "analyzingHint": "This may take a few seconds depending on the model size and system load.",
+    "previewNote": "This process has not been analyzed yet. Click Analyze to run an LLM review, or select a flagged process from Alerts to see the full report.",
+    "fields": {
+      "pid": "PID",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "user": "User",
+      "parent": "Parent",
+      "executablePath": "Executable Path",
+      "commandLine": "Command Line",
+      "about": "About this Process",
+      "codeSignature": "Code Signature",
+      "launchAgent": "LaunchAgent",
+      "networkConnections": "Network Connections",
+      "noConnections": "No active connections",
+      "heuristicFlags": "Heuristic Flags",
+      "none": "None",
+      "llmReport": "LLM Report",
+      "summary": "Summary",
+      "explanation": "Explanation"
+    }
+  },
+  "help": {
+    "title": "How Analysis Works",
+    "intro": "Process Sentry is a triage / investigation-prioritization assistant. It narrows down suspicious processes with heuristics, then uses an LLM for contextual review. It is not a final malware verdict tool.",
+    "step1": {
+      "title": "1. Process Collection",
+      "description": "Collects PID, path, CPU, memory via sysinfo; code signatures via codesign; and network connections via lsof."
+    },
+    "step2": {
+      "title": "2. Heuristic Scoring",
+      "description": "Scores processes based on execution path, signature, resource usage, remote ports, LaunchAgent registration, and known IOCs. Processes above the threshold are sent to LLM review."
+    },
+    "step3": {
+      "title": "3. LLM Review",
+      "description": "Uses Ollama or Claude API to report risk level and recommended action for flagged processes."
+    },
+    "rules": {
+      "title": "Main Detection Rules",
+      "suspiciousPath": "Running from a temp directory (/tmp, etc.): malware often drops files there.",
+      "unsigned": "Missing code signature: could be a development tool, but less trustworthy than signed binaries.",
+      "masquerading": "Masquerading as Apple process: name starts with com.apple.* but is not signed by Apple.",
+      "resources": "Abnormal CPU/memory usage: may indicate cryptominer or runaway process.",
+      "suspiciousPort": "Connection to a suspicious port: commonly used for C2 communication.",
+      "launchAgent": "Registered as LaunchAgent: persistence mechanism that malware often abuses.",
+      "ioc": "Connection to a known malicious IP: matches threat intelligence."
+    },
+    "disclaimer": "These rules indicate suspicious signs only. Development tools and legitimate software can also be flagged. Always verify before taking action."
+  },
+  "flagExplanations": {
+    "suspicious execution path": "Executed from a temporary or unusual directory.",
+    "code signature missing": "The executable does not have a valid code signature.",
+    "masquerading as Apple process": "Claims to be an Apple process but is not signed by Apple.",
+    "abnormal CPU usage": "High CPU usage indicates unusual load.",
+    "abnormal memory usage": "High memory usage indicates unusual load.",
+    "suspicious remote port": "Connected to a port commonly used for malware C2.",
+    "registered as LaunchAgent": "Registered to start automatically at login.",
+    "process has no executable path": "Executable path could not be determined.",
+    "known malicious remote host": "Connected to a known malicious IP address."
+  },
+  "analysisSource": {
+    "llmReviewed": "LLM reviewed",
+    "heuristicOnly": "Heuristic only",
+    "heuristicOnlyTooltip": "This process was not reviewed by an LLM. It was deemed safe based on heuristic analysis only."
+  },
+  "alerts": {
+    "title": "Alerts",
+    "empty": {
+      "notScanned": "No scan yet. Run a scan to detect suspicious processes.",
+      "noSuspicious": "No suspicious processes detected.",
+      "subtitle": "Heuristic analysis did not flag any process for review."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "provider": "LLM Provider",
+    "providers": {
+      "ollama": "Ollama (local)",
+      "claude": "Claude API",
+      "mock": "Mock (smoke test)"
+    },
+    "ollamaUrl": "Ollama URL",
+    "ollamaModel": "Ollama Model",
+    "ollamaHint": "Recommended: qwen2.5:1.5b, gemma3:1b, llama3.2:1b. Smaller models are for smoke testing only.",
+    "smallModelWarning": "Models under ~1B parameters often produce unreliable or contradictory reports. Use a larger model for real analysis.",
+    "selectModel": "Select a model",
+    "ollamaUnavailable": "Could not reach Ollama. Make sure it is running and the URL is correct.",
+    "claudeKey": "Claude API Key",
+    "claudeModel": "Claude Model",
+    "scheduledScans": "Enable scheduled scans",
+    "scanInterval": "Scan Interval (seconds)",
+    "notifications": "Enable notifications",
+    "loading": "Loading…",
+    "saved": "Saved!",
+    "version": "Version",
+    "ignoredProcesses": "Ignored processes",
+    "ignoredProcessesHint": "Processes matching these names will be excluded from scan results.",
+    "addIgnored": "Add",
+    "noIgnored": "No ignored processes",
+    "removeIgnored": "Remove"
+  },
+  "processInfo": {
+    "systemDaemon": "Apple system daemon or service. Usually part of macOS and required for normal operation.",
+    "unixUtility": "Standard Unix/macOS command-line utility.",
+    "userApp": "User-installed application.",
+    "appBundle": "macOS application bundle executable.",
+    "userAgent": "User-specific agent, helper, or third-party tool.",
+    "helperAgent": "Application helper or agent process. Often runs in the background for a main app.",
+    "hasNetwork": "Process with active network connections. Review remote endpoints for unexpected traffic.",
+    "unsigned": "Unsigned executable. Verify the origin before trusting this process.",
+    "unknown": "No specific description available. Review the executable path and command line to identify its purpose."
+  }
+}

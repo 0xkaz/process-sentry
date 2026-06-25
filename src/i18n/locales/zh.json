@@ -1,0 +1,183 @@
+{
+  "app": {
+    "title": "Process Sentry",
+    "subtitle": "macOS 进程安全辅助工具"
+  },
+  "actions": {
+    "scan": "扫描",
+    "scanning": "扫描中…",
+    "refresh": "刷新",
+    "settings": "设置",
+    "close": "关闭",
+    "save": "保存",
+    "analyze": "使用 LLM 分析",
+    "scanNow": "立即扫描",
+    "openInFinder": "在 Finder 中显示",
+    "copyDetails": "复制详情",
+    "killProcess": "结束进程",
+    "killConfirmTitle": "结束此进程？",
+    "killConfirmDescription": "向 {{name}} (PID: {{pid}}) 发送 SIGTERM。若无响应，将使用 SIGKILL 强制结束。",
+    "killSuccess": "已结束 {{name}} (PID: {{pid}})。",
+    "copied": "已复制",
+    "killFailed": "结束进程失败"
+  },
+  "status": {
+    "firstScan": "正在运行首次扫描…",
+    "notScanned": "尚未扫描",
+    "flagged_other": "已标记 {{count}} 个进程",
+    "avgRisk": "平均风险",
+    "avgRiskTooltip": {
+      "scanned": "被标记为需要 LLM 审查的进程的平均启发式风险评分。0% 表示未发现可疑进程。",
+      "notScanned": "运行扫描以计算平均风险评分。"
+    }
+  },
+  "processTable": {
+    "searchPlaceholder": "搜索进程…",
+    "filter": {
+      "all": "所有进程",
+      "unsigned": "未签名二进制文件",
+      "network": "有网络连接",
+      "launchagent": "已注册为 LaunchAgent"
+    },
+    "columns": {
+      "pid": "PID",
+      "name": "名称",
+      "path": "路径",
+      "cpu": "CPU",
+      "mem": "内存",
+      "signature": "签名",
+      "net": "Net"
+    },
+    "signatureTooltip": "显示可执行文件是否具有有效的 Apple 代码签名。未签名的二进制文件不一定是恶意的，但已签名的文件更容易信任。",
+    "signature": {
+      "signed": "已签名",
+      "unsigned": "未签名",
+      "unknown": "未知"
+    },
+    "loading": "正在更新进程列表…",
+    "refreshing": "正在刷新…",
+    "showing": "显示 {{filtered}} / {{total}} 个进程",
+    "empty": {
+      "noMatch": "没有符合筛选条件的进程。",
+      "noProcesses": "进程列表为空。点击 <strong>扫描</strong> 以收集并分析正在运行的进程。"
+    },
+    "newBadge": "新增"
+  },
+  "details": {
+    "title": "详情",
+    "selectPrompt": "选择一个进程以查看详情。",
+    "analyzingTitle": "正在使用 LLM 分析…",
+    "analyzingHint": "根据模型大小和系统负载，可能需要几秒钟。",
+    "previewNote": "此进程尚未解析。点击「分析」运行 LLM 审查，或从 Alerts 中选择已标记的进程以查看完整报告。",
+    "fields": {
+      "pid": "PID",
+      "cpu": "CPU",
+      "memory": "内存",
+      "user": "用户",
+      "parent": "父进程",
+      "executablePath": "可执行文件路径",
+      "commandLine": "命令行",
+      "about": "关于此进程",
+      "codeSignature": "代码签名",
+      "launchAgent": "LaunchAgent",
+      "networkConnections": "网络连接",
+      "noConnections": "无活动连接",
+      "heuristicFlags": "启发式标记",
+      "none": "无",
+      "llmReport": "LLM 报告",
+      "summary": "摘要",
+      "explanation": "说明"
+    }
+  },
+  "help": {
+    "title": "分析原理",
+    "intro": "Process Sentry 是一个分类 / 调查优先级辅助工具。它通过启发式规则筛选可疑进程，然后使用 LLM 进行上下文审查。它不是最终的恶意软件判定工具。",
+    "step1": {
+      "title": "1. 进程收集",
+      "description": "通过 sysinfo 收集 PID、路径、CPU、内存；通过 codesign 检查签名；通过 lsof 收集网络连接。"
+    },
+    "step2": {
+      "title": "2. 启发式评分",
+      "description": "根据执行路径、签名、资源使用、远程端口、LaunchAgent 注册和已知 IOC 进行评分。超过阈值的进程将送往 LLM 审查。"
+    },
+    "step3": {
+      "title": "3. LLM 审查",
+      "description": "使用 Ollama 或 Claude API 为已标记的进程生成风险级别和建议操作报告。"
+    },
+    "rules": {
+      "title": "主要检测规则",
+      "suspiciousPath": "从临时目录（如 /tmp）运行：恶意软件经常在此处释放文件。",
+      "unsigned": "缺少代码签名：可能是开发工具，但比已签名文件可信度低。",
+      "masquerading": "伪装成 Apple 进程：名称以 com.apple.* 开头，但签名不是 Apple 的。",
+      "resources": "CPU/内存异常使用：可能是加密货币挖矿程序或异常循环。",
+      "suspiciousPort": "可疑端口通信：连接到常用于 C2 通信的端口。",
+      "launchAgent": "注册为 LaunchAgent：登录时自动启动，恶意软件常滥用此机制。",
+      "ioc": "已知恶意 IP 连接：匹配威胁情报的 IP 通信。"
+    },
+    "disclaimer": "这些规则仅表示可疑迹象。开发工具和合法软件也可能被误标记，请核实后再采取行动。"
+  },
+  "flagExplanations": {
+    "suspicious execution path": "从临时或不常见的目录运行。",
+    "code signature missing": "可执行文件没有有效的代码签名。",
+    "masquerading as Apple process": "自称是 Apple 进程，但签名不是 Apple 的。",
+    "abnormal CPU usage": "CPU 使用率过高，存在异常负载。",
+    "abnormal memory usage": "内存使用量过大，存在异常负载。",
+    "suspicious remote port": "连接到恶意软件 C2 常用的端口。",
+    "registered as LaunchAgent": "已注册为登录时自动启动。",
+    "process has no executable path": "无法确定可执行文件路径。",
+    "known malicious remote host": "连接到已知的恶意 IP 地址。"
+  },
+  "analysisSource": {
+    "llmReviewed": "已 LLM 审查",
+    "heuristicOnly": "仅启发式",
+    "heuristicOnlyTooltip": "此进程未经过 LLM 审查，仅基于启发式分析判定为安全。"
+  },
+  "alerts": {
+    "title": "告警",
+    "empty": {
+      "notScanned": "尚未扫描。运行扫描以检测可疑进程。",
+      "noSuspicious": "未检测到可疑进程。",
+      "subtitle": "启发式分析未标记任何需要审查的进程。"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "language": "语言",
+    "provider": "LLM 提供商",
+    "providers": {
+      "ollama": "Ollama（本地）",
+      "claude": "Claude API",
+      "mock": "Mock（冒烟测试）"
+    },
+    "ollamaUrl": "Ollama URL",
+    "ollamaModel": "Ollama 模型",
+    "ollamaHint": "推荐：qwen2.5:1.5b、gemma3:1b、llama3.2:1b。更小的模型仅用于冒烟测试。",
+    "smallModelWarning": "约 10 亿参数以下的模型通常会生成不可靠或自相矛盾的报告。实际分析请使用更大的模型。",
+    "selectModel": "选择模型",
+    "ollamaUnavailable": "无法连接到 Ollama。请确保 Ollama 正在运行且 URL 正确。",
+    "claudeKey": "Claude API 密钥",
+    "claudeModel": "Claude 模型",
+    "scheduledScans": "启用定期扫描",
+    "scanInterval": "扫描间隔（秒）",
+    "notifications": "启用通知",
+    "loading": "加载中…",
+    "saved": "已保存！",
+    "version": "版本",
+    "ignoredProcesses": "忽略进程",
+    "ignoredProcessesHint": "名称匹配的进程将从扫描结果中排除。",
+    "addIgnored": "添加",
+    "noIgnored": "无忽略进程",
+    "removeIgnored": "删除"
+  },
+  "processInfo": {
+    "systemDaemon": "Apple 系统守护程序或服务。通常是 macOS 的一部分，对正常运行是必需的。",
+    "unixUtility": "标准 Unix/macOS 命令行工具。",
+    "userApp": "用户安装的应用程序。",
+    "appBundle": "macOS 应用程序包可执行文件。",
+    "userAgent": "用户特定的代理、助手或第三方工具。",
+    "helperAgent": "应用程序助手或代理进程。通常在主应用程序的后台运行。",
+    "hasNetwork": "具有活动网络连接的进程。请检查是否有意外的远程端点。",
+    "unsigned": "未签名的可执行文件。在信任之前请验证其来源。",
+    "unknown": "没有具体说明。请查看可执行文件路径和命令行以确定其用途。"
+  }
+}

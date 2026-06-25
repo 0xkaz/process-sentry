@@ -1,0 +1,38 @@
+[package]
+name = "process-sentry"
+version = "0.1.0"
+description = "Process Sentry for macOS"
+authors = ["Process Sentry Contributors"]
+license = "MIT"
+repository = "https://github.com/0xkaz/process-sentry"
+edition = "2021"
+rust-version = "1.70"
+
+[lib]
+name = "process_sentry_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "process-sentry"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0", features = [] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.30"
+reqwest = { version = "0.12", features = ["json"] }
+rayon = "1"
+notify-rust = "4"
+thiserror = "1"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5"
+libc = "0.2"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

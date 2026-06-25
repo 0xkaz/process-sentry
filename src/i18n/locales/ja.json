@@ -1,0 +1,183 @@
+{
+  "app": {
+    "title": "Process Sentry",
+    "subtitle": "macOS プロセスセキュリティ支援ツール"
+  },
+  "actions": {
+    "scan": "スキャン",
+    "scanning": "スキャン中…",
+    "refresh": "更新",
+    "settings": "設定",
+    "close": "閉じる",
+    "save": "保存",
+    "analyze": "LLM で解析",
+    "scanNow": "今すぐスキャン",
+    "openInFinder": "Finder で表示",
+    "copyDetails": "詳細をコピー",
+    "killProcess": "プロセスを終了",
+    "killConfirmTitle": "プロセスを終了しますか？",
+    "killConfirmDescription": "{{name}} (PID: {{pid}}) に SIGTERM を送信します。応答がない場合は SIGKILL で強制終了します。",
+    "killSuccess": "{{name}} (PID: {{pid}}) を終了しました。",
+    "copied": "コピーしました",
+    "killFailed": "プロセスの終了に失敗しました"
+  },
+  "status": {
+    "firstScan": "初回スキャン実行中…",
+    "notScanned": "スキャン未実行",
+    "flagged_other": "{{count}} 件のプロセスがフラグ付けされました",
+    "avgRisk": "平均リスク",
+    "avgRiskTooltip": {
+      "scanned": "LLM レビュー対象としてフラグ付けされたプロセスのヒューリスティックリスクスコアの平均。0% は不審なプロセスが検出されなかったことを意味します。",
+      "notScanned": "平均リスクスコアを計算するにはスキャンを実行してください。"
+    }
+  },
+  "processTable": {
+    "searchPlaceholder": "プロセスを検索…",
+    "filter": {
+      "all": "すべてのプロセス",
+      "unsigned": "署名なしバイナリ",
+      "network": "ネットワーク接続あり",
+      "launchagent": "LaunchAgent として登録"
+    },
+    "columns": {
+      "pid": "PID",
+      "name": "名前",
+      "path": "パス",
+      "cpu": "CPU",
+      "mem": "メモリ",
+      "signature": "署名",
+      "net": "Net"
+    },
+    "signatureTooltip": "実行ファイルに有効な Apple コード署名があるかどうかを示します。署名なしのバイナリが必ずしも悪質とは限りませんが、署名済みの方が信頼できます。",
+    "signature": {
+      "signed": "署名済み",
+      "unsigned": "未署名",
+      "unknown": "不明"
+    },
+    "loading": "プロセス一覧を更新中…",
+    "refreshing": "更新中…",
+    "showing": "{{total}} 件中 {{filtered}} 件を表示",
+    "empty": {
+      "noMatch": "条件に一致するプロセスがありません。",
+      "noProcesses": "プロセス一覧が空です。実行中のプロセスを収集・解析するには <strong>スキャン</strong> をクリックしてください。"
+    },
+    "newBadge": "新規"
+  },
+  "details": {
+    "title": "詳細",
+    "selectPrompt": "プロセスを選択すると詳細が表示されます。",
+    "analyzingTitle": "LLM で解析中…",
+    "analyzingHint": "モデルサイズやシステム負荷により、数秒かかることがあります。",
+    "previewNote": "このプロセスはまだ解析されていません。LLM レビューを実行するには「解析」をクリックするか、Alerts からフラグ付けされたプロセスを選ぶと完全なレポートが表示されます。",
+    "fields": {
+      "pid": "PID",
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "user": "ユーザー",
+      "parent": "親プロセス",
+      "executablePath": "実行ファイルパス",
+      "commandLine": "コマンドライン",
+      "about": "このプロセスについて",
+      "codeSignature": "コード署名",
+      "launchAgent": "LaunchAgent",
+      "networkConnections": "ネットワーク接続",
+      "noConnections": "アクティブな接続なし",
+      "heuristicFlags": "ヒューリスティックフラグ",
+      "none": "なし",
+      "llmReport": "LLM レポート",
+      "summary": "概要",
+      "explanation": "解説"
+    }
+  },
+  "help": {
+    "title": "解析の仕組み",
+    "intro": "Process Sentry は「ヒューリスティックで怪しいプロセスを絞り込み → LLM でコンテキスト付きレビュー」を行う、調査の優先順位付け支援ツールです。最終的なマルウェア判定ツールではありません。",
+    "step1": {
+      "title": "1. プロセス収集",
+      "description": "sysinfo で PID・パス・CPU・メモリを、codesign で署名を、lsof でネットワーク接続を収集します。"
+    },
+    "step2": {
+      "title": "2. ヒューリスティック解析",
+      "description": "実行パス、署名、リソース使用量、通信先ポート、LaunchAgent 登録、既知 IOC などからスコアリングし、閾値以上のプロセスを LLM レビュー対象とします。"
+    },
+    "step3": {
+      "title": "3. LLM レビュー",
+      "description": "Ollama や Claude API を使い、フラグ付けプロセスのリスクレベルと推奨アクションを日本語でレポートします。"
+    },
+    "rules": {
+      "title": "主な判定ルール",
+      "suspiciousPath": "一時ディレクトリ（/tmp など）から実行：マルウェアが一時ファイルとして展開されることが多いです。",
+      "unsigned": "コード署名なし：開発中ツールや正規ソフトの場合もありますが、署名済みより信頼性が低くなります。",
+      "masquerading": "Apple プロセスのなりすまし：com.apple.* の名前でありながら Apple 系署名でない場合、偽装の可能性があります。",
+      "resources": "CPU/メモリの異常使用：暗号通貨マイナーや異常なループの可能性があります。",
+      "suspiciousPort": "不審なポート通信：C2（遠隔操作）通信によく使われるポートへの接続です。",
+      "launchAgent": "LaunchAgent 登録：ログイン時に自動起動する仕組み。悪意のある永続化に使われることがあります。",
+      "ioc": "既知の悪性 IP 接続：脅威インテリジェンスで報告されている IP への通信です。"
+    },
+    "disclaimer": "これらのルールは「不審な兆候」を示すだけです。必ずしもマルウェアではなく、開発中ツールや合法ソフトが誤ってフラグ付けされることもあります。"
+  },
+  "flagExplanations": {
+    "suspicious execution path": "一時ディレクトリや一般的でない場所から実行されています。",
+    "code signature missing": "実行ファイルに有効なコード署名がありません。",
+    "masquerading as Apple process": "Apple プロセスを名乗っていますが、Apple 系の署名ではありません。",
+    "abnormal CPU usage": "CPU 使用率が高く、異常な負荷がかかっています。",
+    "abnormal memory usage": "メモリ使用量が多く、異常な負荷がかかっています。",
+    "suspicious remote port": "マルウェアの C2 通信でよく使われるポートへの接続があります。",
+    "registered as LaunchAgent": "ログイン時の自動起動として登録されています。",
+    "process has no executable path": "実行ファイルパスが特定できません。",
+    "known malicious remote host": "既知の悪性 IP への接続があります。"
+  },
+  "analysisSource": {
+    "llmReviewed": "LLM レビュー済み",
+    "heuristicOnly": "ヒューリスティックのみ",
+    "heuristicOnlyTooltip": "このプロセスは LLM によるレビューは行われておらず、ヒューリスティック解析のみで safe と判断されています。"
+  },
+  "alerts": {
+    "title": "アラート",
+    "empty": {
+      "notScanned": "スキャンがまだ実行されていません。不審なプロセスを検出するにはスキャンを実行してください。",
+      "noSuspicious": "不審なプロセスは検出されませんでした。",
+      "subtitle": "ヒューリスティック解析によりレビュー対象となるプロセスはフラグ付けされませんでした。"
+    }
+  },
+  "settings": {
+    "title": "設定",
+    "language": "言語",
+    "provider": "LLM プロバイダー",
+    "providers": {
+      "ollama": "Ollama（ローカル）",
+      "claude": "Claude API",
+      "mock": "Mock（動作確認用）"
+    },
+    "ollamaUrl": "Ollama URL",
+    "ollamaModel": "Ollama モデル",
+    "ollamaHint": "推奨: qwen2.5:1.5b、gemma3:1b、llama3.2:1b。270M クラスのモデルは動作確認用です。",
+    "smallModelWarning": "~1B パラメータ未満のモデルは、一貫性のないレポートを出力することが多いです。本番の分析にはより大きなモデルを使ってください。",
+    "selectModel": "モデルを選択",
+    "ollamaUnavailable": "Ollama に接続できません。Ollama が起動していて URL が正しいか確認してください。",
+    "claudeKey": "Claude API キー",
+    "claudeModel": "Claude モデル",
+    "scheduledScans": "定期スキャンを有効にする",
+    "scanInterval": "スキャン間隔（秒）",
+    "notifications": "通知を有効にする",
+    "loading": "読み込み中…",
+    "saved": "保存しました！",
+    "version": "バージョン",
+    "ignoredProcesses": "除外プロセス",
+    "ignoredProcessesHint": "名前が一致するプロセスはスキャン結果から除外されます。",
+    "addIgnored": "追加",
+    "noIgnored": "除外設定はありません",
+    "removeIgnored": "削除"
+  },
+  "processInfo": {
+    "systemDaemon": "Apple のシステムデーモンまたはサービスです。通常は macOS の一部で、正常な動作に必要です。",
+    "unixUtility": "標準的な Unix/macOS コマンドラインユーティリティです。",
+    "userApp": "ユーザーがインストールしたアプリケーションです。",
+    "appBundle": "macOS アプリケーションバンドルの実行ファイルです。",
+    "userAgent": "ユーザー固有のエージェント、ヘルパー、またはサードパーティ製ツールです。",
+    "helperAgent": "アプリケーションのヘルパーまたはエージェントプロセスです。メインアプリのバックグラウンドで動作することが多いです。",
+    "hasNetwork": "アクティブなネットワーク接続を持つプロセスです。予期しない通信先がないか確認してください。",
+    "unsigned": "署名されていない実行ファイルです。信頼する前に起源を確認してください。",
+    "unknown": "特定の説明はありません。目的を特定するには実行ファイルパスとコマンドラインを確認してください。"
+  }
+}
